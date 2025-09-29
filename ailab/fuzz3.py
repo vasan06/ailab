@@ -1,0 +1,23 @@
+import numpy as np
+import skfuzzy as fuzz
+from skfuzzy import control as ctrl
+
+temperature = ctrl.Antecedent(np.arange(0, 41, 1), 'temperature')
+fan_speed = ctrl.Consequent(np.arange(0, 101, 1), 'fan_speed')
+
+temperature['low'] = fuzz.trimf(temperature.universe, [0, 0, 20])
+temperature['high'] = fuzz.trimf(temperature.universe, [20, 40, 40])
+
+fan_speed['slow'] = fuzz.trimf(fan_speed.universe, [0, 0, 50])
+fan_speed['fast'] = fuzz.trimf(fan_speed.universe, [50, 100, 100])
+
+rule1 = ctrl.Rule(temperature['low'], fan_speed['slow'])
+rule2 = ctrl.Rule(temperature['high'], fan_speed['fast'])
+
+fan_ctrl = ctrl.ControlSystem([rule1, rule2])
+fan_sim = ctrl.ControlSystemSimulation(fan_ctrl)
+
+fan_sim.input['temperature'] = 30
+fan_sim.compute()
+
+print("Fan speed output:", fan_sim.output['fan_speed'])
